@@ -1,12 +1,12 @@
 {
-  "model_name": "Random Forest (extra)",
+  "model_name": "SVR rbf C=10 eps=0.1",
   "dataset_name": "California Housing",
   "target_name": "MedHouseVal",
   "target_unit": "hundred thousand USD",
   "target_multiplier": 100000,
-  "r2": 0.80562519872563,
-  "rmse": 0.5046885026763788,
-  "mae": 0.326553867390721,
+  "r2": 0.753,
+  "rmse": 0.5689,
+  "mae": 0.3774,
   "feature_order": [
     "MedInc",
     "HouseAge",
@@ -71,40 +71,28 @@
   },
   "model_comparison": [
     {
-      "Model": "Random Forest (extra)",
-      "R2": 0.806,
-      "RMSE": 0.505,
-      "MAE": 0.327
-    },
-    {
-      "Model": "Gradient Boosting (extra)",
-      "R2": 0.776,
-      "RMSE": 0.542,
-      "MAE": 0.372
-    },
-    {
       "Model": "SVR rbf C=10 eps=0.1",
       "R2": 0.753,
-      "RMSE": 0.569,
-      "MAE": 0.377
+      "RMSE": 0.5689,
+      "MAE": 0.3774
     },
     {
       "Model": "Decision Tree",
-      "R2": 0.683,
-      "RMSE": 0.644,
+      "R2": 0.6833,
+      "RMSE": 0.6442,
       "MAE": 0.433
     },
     {
       "Model": "KNN (K=11)",
-      "R2": 0.681,
+      "R2": 0.6806,
       "RMSE": 0.647,
-      "MAE": 0.438
+      "MAE": 0.4384
     },
     {
       "Model": "Linear Regression",
-      "R2": 0.576,
-      "RMSE": 0.746,
-      "MAE": 0.533
+      "R2": 0.5758,
+      "RMSE": 0.7456,
+      "MAE": 0.5332
     }
   ],
   "data_source": "https://scikit-learn.org/stable/modules/generated/sklearn.datasets.fetch_california_housing.html",
