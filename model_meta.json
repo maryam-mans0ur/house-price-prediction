@@ -5,8 +5,8 @@
   "target_unit": "hundred thousand USD",
   "target_multiplier": 100000,
   "r2": 0.753,
-  "rmse": 0.5689,
-  "mae": 0.3774,
+  "rmse": 0.56894,
+  "mae": 0.37745,
   "feature_order": [
     "MedInc",
     "HouseAge",
