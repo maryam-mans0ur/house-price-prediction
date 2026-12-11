@@ -40,9 +40,23 @@ def label(feature):
     return LABELS.get(feature, feature)
 
 
+MODEL_URL = "https://drive.google.com/uc?export=download&id=1qTdmzga2Hol7DtcQwne7iFEx7MGv9GBb"
+
+
 @st.cache_resource
 def load_artifacts():
-    model = joblib.load(BASE_DIR / "model.joblib")
+    model_path = BASE_DIR / "model.joblib"
+    if model_path.exists():
+        model = joblib.load(model_path)
+    else:
+        # model.joblib is not committed: fetch it once from Drive and keep it in memory.
+        import io
+
+        import requests
+
+        response = requests.get(MODEL_URL, timeout=120)
+        response.raise_for_status()
+        model = joblib.load(io.BytesIO(response.content))
     meta = json.loads((BASE_DIR / "model_meta.json").read_text(encoding="utf-8"))
     return model, meta
 
