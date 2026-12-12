@@ -27,13 +27,14 @@ FEATURES = ["MedInc", "HouseAge", "AveRooms", "AveBedrms",
 
 
 @st.cache_resource
-def load_model():
+def load_model(model_url=MODEL_URL):
+    # the url is an argument so the cache keys on it: a new model means a new entry
     # load the scaler and the model that train_model.py saved
     if os.path.exists(MODEL_PATH):
         saved = joblib.load(MODEL_PATH)
     else:
         # the file is not in the repo, so download it once and keep it in memory
-        response = requests.get(MODEL_URL, timeout=180)
+        response = requests.get(model_url, timeout=180)
         response.raise_for_status()
         saved = joblib.load(io.BytesIO(response.content))
     return saved["scaler"], saved["model"]
