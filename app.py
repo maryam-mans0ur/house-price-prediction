@@ -1,140 +1,89 @@
-"""House price predictor (Streamlit).
+"""House price prediction app (Streamlit).
 
-The app reads everything about the model from model_meta.json: the feature list,
-each feature's range, the target unit, the metrics, the comparison table and the
-data source. Nothing about a particular dataset is hard-coded, so pointing the
-app at another model means dropping in a new model.joblib + model_meta.json pair.
+It follows the notebook: the same 8 features, the StandardScaler that was fitted
+on the training rows, and the Random Forest model. Both are saved together in
+model/model.joblib by train_model.py.
+
+Run it with:  streamlit run app.py
 """
 
-import json
-from pathlib import Path
+import io
+import os
 
 import joblib
 import pandas as pd
+import requests
 import streamlit as st
 
-BASE_DIR = Path(__file__).resolve().parent
+# the saved file holds the scaler and the model together
+MODEL_PATH = "model/model.joblib"
 
-# Friendly labels only. Unknown columns fall back to their raw name.
-LABELS = {
-    # California Housing
-    "MedInc": "متوسط دخل الأسر (عشرات الآلاف من الدولارات)",
-    "HouseAge": "متوسط عمر البيوت (سنة)",
-    "AveRooms": "متوسط عدد الغرف لكل أسرة",
-    "AveBedrms": "متوسط عدد غرف النوم لكل أسرة",
-    "Population": "عدد سكان المنطقة",
-    "AveOccup": "متوسط عدد أفراد الأسرة",
-    "Latitude": "خط العرض",
-    "Longitude": "خط الطول",
-    # Madrid (kept so the same app still works with the older artifacts)
-    "sq_mt_built": "المساحة المبنية (م²)",
-    "n_rooms": "عدد الغرف",
-    "n_bathrooms": "عدد الحمامات",
-    "floor_num": "الدور (0 = أرضي، -1 = تحت الأرض)",
-    "house_age": "عمر العقار (سنة)",
-    "energy_rating": "تصنيف الطاقة (A=7 ... G=1)",
-}
+# the model file is not in the repo (it is about 60 MB), so the app downloads it once
+MODEL_URL = "https://drive.google.com/uc?export=download&id=1DcPgOfjY1-NMYEC4kKYnuclYjMEO7wk7"
 
-
-def label(feature):
-    return LABELS.get(feature, feature)
-
-
-MODEL_URL = "https://drive.google.com/uc?export=download&id=1qTdmzga2Hol7DtcQwne7iFEx7MGv9GBb"
+# the 8 features, in the same order as in the notebook
+FEATURES = ["MedInc", "HouseAge", "AveRooms", "AveBedrms",
+            "Population", "AveOccup", "Latitude", "Longitude"]
 
 
 @st.cache_resource
-def load_artifacts():
-    model_path = BASE_DIR / "model.joblib"
-    if model_path.exists():
-        model = joblib.load(model_path)
+def load_model():
+    # load the scaler and the model that train_model.py saved
+    if os.path.exists(MODEL_PATH):
+        saved = joblib.load(MODEL_PATH)
     else:
-        # model.joblib is not committed: fetch it once from Drive and keep it in memory.
-        import io
-
-        import requests
-
-        response = requests.get(MODEL_URL, timeout=120)
+        # the file is not in the repo, so download it once and keep it in memory
+        response = requests.get(MODEL_URL, timeout=180)
         response.raise_for_status()
-        model = joblib.load(io.BytesIO(response.content))
-    meta = json.loads((BASE_DIR / "model_meta.json").read_text(encoding="utf-8"))
-    return model, meta
+        saved = joblib.load(io.BytesIO(response.content))
+    return saved["scaler"], saved["model"]
 
 
-def build_inputs(meta):
-    """One control per feature the model expects, bounded by training values."""
-    features = meta["feature_order"]
-    stats = meta.get("feature_stats", {})
-    values = {}
-    columns = st.columns(2)
-    for index, feature in enumerate(features):
-        info = stats.get(feature, {})
-        low, median, high = info.get("min"), info.get("median"), info.get("max")
-        with columns[index % 2]:
-            if low is not None and high is not None and low >= 0 and high <= 1:
-                values[feature] = 1.0 if st.checkbox(
-                    label(feature), value=bool(median), key=f"in_{feature}") else 0.0
-            else:
-                span = (high - low) if (high is not None and low is not None) else 1
-                step = 1.0 if span <= 20 else 10.0
-                values[feature] = float(st.number_input(
-                    label(feature),
-                    min_value=float(low),
-                    max_value=float(high),
-                    value=float(median),
-                    step=step,
-                    key=f"in_{feature}",
-                ))
-    return values
+scaler, model = load_model()
 
+st.title("House Price Prediction - California Housing")
+st.write("Enter the values of a California block group, then press Predict. "
+         "The model is a Random Forest with 100 trees (test R2 = 0.8056).")
 
-st.set_page_config(page_title="House Price Prediction", page_icon="🏠", layout="wide")
+# one input box per feature, with ranges taken from the dataset
+med_inc = st.number_input("Median income of the block group (x $10,000)",
+                          min_value=0.5, max_value=15.0, value=3.9, step=0.1)
+house_age = st.number_input("Average house age (years)",
+                            min_value=1.0, max_value=52.0, value=29.0, step=1.0)
+ave_rooms = st.number_input("Average rooms per household",
+                            min_value=0.8, max_value=10.0, value=5.4, step=0.1)
+ave_bedrms = st.number_input("Average bedrooms per household",
+                             min_value=0.3, max_value=2.0, value=1.1, step=0.1)
+population = st.number_input("Population of the block group",
+                             min_value=3, max_value=5000, value=1425, step=1)
+ave_occup = st.number_input("Average occupants per household",
+                            min_value=0.7, max_value=6.0, value=3.1, step=0.1)
+latitude = st.number_input("Latitude",
+                           min_value=32.5, max_value=42.0, value=35.6, step=0.01)
+longitude = st.number_input("Longitude",
+                            min_value=-124.4, max_value=-114.3, value=-119.6, step=0.01)
 
-try:
-    model, meta = load_artifacts()
-except Exception as exc:  # noqa: BLE001 - surface the real reason to the user
-    st.error(f"مش قادر أحمّل الموديل أو ملف الإعدادات: {exc}")
-    st.stop()
+if st.button("Predict"):
+    # put the inputs in one row with the same column names as the training data
+    row = pd.DataFrame([{
+        "MedInc": med_inc,
+        "HouseAge": house_age,
+        "AveRooms": ave_rooms,
+        "AveBedrms": ave_bedrms,
+        "Population": population,
+        "AveOccup": ave_occup,
+        "Latitude": latitude,
+        "Longitude": longitude,
+    }])[FEATURES]
 
-DATASET = meta.get("dataset_name", "House price dataset")
-DATA_SOURCE = meta.get("data_source", "")
-MULTIPLIER = float(meta.get("target_multiplier", 1) or 1)
-TARGET = meta.get("target_name", "price")
+    # scale the row with the training scaler, then predict
+    scaled_row = scaler.transform(row)
+    prediction = float(model.predict(scaled_row)[0])
 
-st.title(f"House Price Prediction — {DATASET}")
-if DATA_SOURCE:
-    st.caption(f"Dataset: {DATASET}. Source: {DATA_SOURCE}")
-
-with st.sidebar:
-    st.header("الموديل")
-    st.write(f"**{meta.get('model_name', 'unknown')}**")
-    st.write(f"R² = {meta.get('r2', float('nan')):.3f}")
-    st.write(f"RMSE = {meta.get('rmse', float('nan')) * MULTIPLIER:,.0f} USD")
-    st.write(f"MAE = {meta.get('mae', float('nan')) * MULTIPLIER:,.0f} USD")
-    st.write(f"Rows used for training: {meta.get('train_rows', 'n/a')}")
-    st.caption(f"Target: {TARGET} (model unit: {meta.get('target_unit', '')})")
-
-st.subheader("خصائص المنطقة / العقار")
-values = build_inputs(meta)
-
-row = pd.DataFrame([values], columns=meta["feature_order"])
-prediction = float(model.predict(row)[0])
-usd = prediction * MULTIPLIER
-
-st.subheader("السعر المتوقع")
-left, middle, right = st.columns(3)
-left.metric("Predicted price", f"{usd:,.0f} $")
-middle.metric("Typical error (MAE)", f"{meta.get('mae', float('nan')) * MULTIPLIER:,.0f} $")
-right.metric("Model", str(meta.get("model_name", "")))
-st.markdown(f"**السعر المتوقع للعقار ده: {usd:,.0f} دولار**")
-
-st.divider()
-st.subheader("نتائج المقارنة بين الموديلات")
-comparison = meta.get("model_comparison")
-if comparison:
-    table = pd.DataFrame(comparison)
-    rename = {"R2": "R²", "RMSE": "RMSE (model unit)", "MAE": "MAE (model unit)"}
-    st.dataframe(table.rename(columns=rename), hide_index=True)
-    st.caption("الأرقام دي من تشغيل الـ Notebook على نفس مجموعة الاختبار (20%).")
-else:
-    st.info("ملف model_meta.json مفيهوش جدول مقارنة.")
+    # the model works in units of $100,000, so multiply to get dollars
+    price = prediction * 100000
+    st.success(f"Predicted median house value: ${price:,.0f}")
+    st.caption(f"The model output is {prediction:.3f} in units of $100,000, "
+               f"so the price is {prediction:.3f} x 100,000 = ${price:,.0f}. "
+               "The target in this dataset is capped at 5.0 ($500,000), so very "
+               "expensive areas are underestimated.")
