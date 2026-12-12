@@ -1,10 +1,96 @@
 {
-  "model": "Random Forest Regressor",
-  "parameters": {"n_estimators": 100, "random_state": 42},
-  "training_rows": 16512,
-  "test_rows": 4128,
-  "features": ["MedInc", "HouseAge", "AveRooms", "AveBedrms", "Population", "AveOccup", "Latitude", "Longitude"],
-  "target": "MedHouseVal (units of $100,000, capped at 5.0)",
-  "test_metrics": {"R2": 0.8053, "RMSE": 0.5051, "MAE": 0.3274},
-  "dataset": "California Housing (scikit-learn), 20,640 rows"
+  "model_name": "Random Forest Regressor (100 trees)",
+  "dataset_name": "California Housing",
+  "target_name": "MedHouseVal",
+  "target_unit": "hundred thousand USD",
+  "target_multiplier": 100000,
+  "r2": 0.8053,
+  "rmse": 0.5051,
+  "mae": 0.3274,
+  "train_rows": 16512,
+  "feature_order": [
+    "MedInc",
+    "HouseAge",
+    "AveRooms",
+    "AveBedrms",
+    "Population",
+    "AveOccup",
+    "Latitude",
+    "Longitude"
+  ],
+  "feature_stats": {
+    "MedInc": {
+      "min": 0.4999,
+      "median": 3.5348,
+      "max": 15.0001
+    },
+    "HouseAge": {
+      "min": 1.0,
+      "median": 29.0,
+      "max": 52.0
+    },
+    "AveRooms": {
+      "min": 0.8462,
+      "median": 5.2291,
+      "max": 141.9091
+    },
+    "AveBedrms": {
+      "min": 0.3333,
+      "median": 1.0488,
+      "max": 34.0667
+    },
+    "Population": {
+      "min": 3.0,
+      "median": 1166.0,
+      "max": 35682.0
+    },
+    "AveOccup": {
+      "min": 0.6923,
+      "median": 2.8181,
+      "max": 1243.3333
+    },
+    "Latitude": {
+      "min": 32.54,
+      "median": 34.26,
+      "max": 41.95
+    },
+    "Longitude": {
+      "min": -124.35,
+      "median": -118.49,
+      "max": -114.31
+    }
+  },
+  "model_comparison": [
+    {
+      "Model": "Random Forest",
+      "R2": 0.8053,
+      "RMSE": 0.5051,
+      "MAE": 0.3274
+    },
+    {
+      "Model": "SVR (rbf, C=10)",
+      "R2": 0.753,
+      "RMSE": 0.5689,
+      "MAE": 0.3774
+    },
+    {
+      "Model": "Decision Tree",
+      "R2": 0.7042,
+      "RMSE": 0.6226,
+      "MAE": 0.413
+    },
+    {
+      "Model": "KNN (k=5)",
+      "R2": 0.67,
+      "RMSE": 0.6576,
+      "MAE": 0.4462
+    },
+    {
+      "Model": "Linear Regression",
+      "R2": 0.5758,
+      "RMSE": 0.7456,
+      "MAE": 0.5332
+    }
+  ],
+  "data_source": "https://scikit-learn.org/stable/modules/generated/sklearn.datasets.fetch_california_housing.html"
 }
