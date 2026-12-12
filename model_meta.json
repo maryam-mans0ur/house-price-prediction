@@ -1,100 +1,10 @@
 {
-  "model_name": "SVR rbf C=10 eps=0.1",
-  "dataset_name": "California Housing",
-  "target_name": "MedHouseVal",
-  "target_unit": "hundred thousand USD",
-  "target_multiplier": 100000,
-  "r2": 0.753,
-  "rmse": 0.56894,
-  "mae": 0.37745,
-  "feature_order": [
-    "MedInc",
-    "HouseAge",
-    "AveRooms",
-    "AveBedrms",
-    "Population",
-    "AveOccup",
-    "Latitude",
-    "Longitude"
-  ],
-  "feature_medians": {
-    "MedInc": 3.5347999999999997,
-    "HouseAge": 29.0,
-    "AveRooms": 5.229128787878788,
-    "AveBedrms": 1.048780487804878,
-    "Population": 1166.0,
-    "AveOccup": 2.818115654360196,
-    "Latitude": 34.26,
-    "Longitude": -118.49
-  },
-  "feature_stats": {
-    "MedInc": {
-      "min": 0.4999,
-      "median": 3.5347999999999997,
-      "max": 15.0001
-    },
-    "HouseAge": {
-      "min": 1.0,
-      "median": 29.0,
-      "max": 52.0
-    },
-    "AveRooms": {
-      "min": 0.8461538461538461,
-      "median": 5.229128787878788,
-      "max": 141.9090909090909
-    },
-    "AveBedrms": {
-      "min": 0.3333333333333333,
-      "median": 1.048780487804878,
-      "max": 34.06666666666667
-    },
-    "Population": {
-      "min": 3.0,
-      "median": 1166.0,
-      "max": 35682.0
-    },
-    "AveOccup": {
-      "min": 0.6923076923076923,
-      "median": 2.818115654360196,
-      "max": 1243.3333333333333
-    },
-    "Latitude": {
-      "min": 32.54,
-      "median": 34.26,
-      "max": 41.95
-    },
-    "Longitude": {
-      "min": -124.35,
-      "median": -118.49,
-      "max": -114.31
-    }
-  },
-  "model_comparison": [
-    {
-      "Model": "SVR rbf C=10 eps=0.1",
-      "R2": 0.753,
-      "RMSE": 0.5689,
-      "MAE": 0.3774
-    },
-    {
-      "Model": "Decision Tree",
-      "R2": 0.6833,
-      "RMSE": 0.6442,
-      "MAE": 0.433
-    },
-    {
-      "Model": "KNN (K=11)",
-      "R2": 0.6806,
-      "RMSE": 0.647,
-      "MAE": 0.4384
-    },
-    {
-      "Model": "Linear Regression",
-      "R2": 0.5758,
-      "RMSE": 0.7456,
-      "MAE": 0.5332
-    }
-  ],
-  "data_source": "https://scikit-learn.org/stable/modules/generated/sklearn.datasets.fetch_california_housing.html",
-  "train_rows": 16512
+  "model": "Random Forest Regressor",
+  "parameters": {"n_estimators": 100, "max_depth": 20, "min_samples_leaf": 2, "random_state": 42},
+  "training_rows": 16512,
+  "test_rows": 4128,
+  "features": ["MedInc", "HouseAge", "AveRooms", "AveBedrms", "Population", "AveOccup", "Latitude", "Longitude"],
+  "target": "MedHouseVal (units of $100,000, capped at 5.0)",
+  "test_metrics": {"R2": 0.8056, "RMSE": 0.5047, "MAE": 0.3266},
+  "dataset": "California Housing (scikit-learn), 20,640 rows"
 }
