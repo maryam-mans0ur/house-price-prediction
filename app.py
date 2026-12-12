@@ -18,8 +18,8 @@ import streamlit as st
 # the saved file holds the scaler and the model together
 MODEL_PATH = "model/model.joblib"
 
-# the model file is not in the repo (it is about 60 MB), so the app downloads it once
-MODEL_URL = "https://drive.google.com/uc?export=download&id=1DcPgOfjY1-NMYEC4kKYnuclYjMEO7wk7"
+# the model file is not in the repo (it is about 21 MB compressed), so the app downloads it once
+MODEL_URL = "https://drive.google.com/uc?export=download&id=1ux7a1qenqMN4e8cEkxB3TWaqdyxt-H3e"
 
 # the 8 features, in the same order as in the notebook
 FEATURES = ["MedInc", "HouseAge", "AveRooms", "AveBedrms",
@@ -43,7 +43,7 @@ scaler, model = load_model()
 
 st.title("House Price Prediction - California Housing")
 st.write("Enter the values of a California block group, then press Predict. "
-         "The model is a Random Forest with 100 trees (test R2 = 0.8056).")
+         "The model is a Random Forest with 100 trees (test R2 = 0.8053).")
 
 # one input box per feature, with ranges taken from the dataset
 med_inc = st.number_input("Median income of the block group (x $10,000)",
