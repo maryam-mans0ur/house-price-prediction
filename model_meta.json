@@ -1,10 +1,10 @@
 {
   "model": "Random Forest Regressor",
-  "parameters": {"n_estimators": 100, "max_depth": 20, "min_samples_leaf": 2, "random_state": 42},
+  "parameters": {"n_estimators": 100, "random_state": 42},
   "training_rows": 16512,
   "test_rows": 4128,
   "features": ["MedInc", "HouseAge", "AveRooms", "AveBedrms", "Population", "AveOccup", "Latitude", "Longitude"],
   "target": "MedHouseVal (units of $100,000, capped at 5.0)",
-  "test_metrics": {"R2": 0.8056, "RMSE": 0.5047, "MAE": 0.3266},
+  "test_metrics": {"R2": 0.8053, "RMSE": 0.5051, "MAE": 0.3274},
   "dataset": "California Housing (scikit-learn), 20,640 rows"
 }
